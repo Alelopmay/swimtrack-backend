@@ -1,0 +1,95 @@
+package com.alejandroLopez.model;
+
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import jakarta.persistence.*;
+import lombok.Data;
+import java.time.LocalDate;
+import java.util.List;
+
+@Entity
+@Data
+public class Company {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @Column(nullable = false, length = 255)
+    private String name;
+
+    @Column(nullable = false)
+    private LocalDate creationDate;
+
+    @Column(nullable = false, length = 255)
+    private String password;
+
+    @ManyToOne
+    @JoinColumn(name = "id_admin", nullable = true, foreignKey = @ForeignKey(name = "fk_company_admin"))
+    private Admin admin;
+
+    @OneToMany(mappedBy = "company", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonManagedReference  // Maneja la serialización de los empleados en Company
+    private List<Employee> employees;
+
+    public Company(Integer id, String name, LocalDate creationDate, String password, Admin admin, List<Employee> employees) {
+        this.id = id;
+        this.name = name;
+        this.creationDate = creationDate;
+        this.password = password;
+        this.admin = admin;
+        this.employees = employees;
+    }
+
+    public Company() {
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public LocalDate getCreationDate() {
+        return creationDate;
+    }
+
+    public void setCreationDate(LocalDate creationDate) {
+        this.creationDate = creationDate;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public Admin getAdmin() {
+        return admin;
+    }
+
+    public void setAdmin(Admin admin) {
+        this.admin = admin;
+    }
+
+    public List<Employee> getEmployees() {
+        return employees;
+    }
+
+    public void setEmployees(List<Employee> employees) {
+        this.employees = employees;
+    }
+
+
+}

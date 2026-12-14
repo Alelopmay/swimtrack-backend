@@ -1,0 +1,123 @@
+package com.alejandroLopez.Controller;
+
+
+import com.alejandroLopez.DTO.CheckinDTO;
+import com.alejandroLopez.model.Checkin;
+import com.alejandroLopez.service.CheckinService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+@RestController
+@RequestMapping("/checkins")
+public class CheckinController {
+
+    private final CheckinService checkinService;
+
+    public CheckinController(CheckinService checkinService) {
+        this.checkinService = checkinService;
+    }
+
+    // Obtener todos los checkins
+    @GetMapping
+    public List<CheckinDTO> getAllCheckins() {
+        return checkinService.getAllCheckins()
+                .stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+    }
+
+    // Obtener checkin por ID
+    @GetMapping("/{id}")
+    public ResponseEntity<CheckinDTO> getCheckinById(@PathVariable Integer id) {
+        Optional<Checkin> checkin = checkinService.getCheckinById(id);
+        return checkin.map(value -> ResponseEntity.ok(convertToDTO(value)))
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    // Registrar entrada
+    @PostMapping("/entry/{employeeId}")
+    public ResponseEntity<CheckinDTO> createEntry(@PathVariable Integer employeeId) {
+        try {
+            Checkin checkin = checkinService.createEntry(employeeId);
+            return ResponseEntity.ok(convertToDTO(checkin));
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    // Registrar salida
+    @PutMapping("/exit/{employeeId}")
+    public ResponseEntity<CheckinDTO> updateExit(@PathVariable Integer employeeId) {
+        try {
+            Checkin checkin = checkinService.updateExit(employeeId);
+            return ResponseEntity.ok(convertToDTO(checkin));
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    // Actualizar un checkin completo
+    @PutMapping("/{id}")
+    public ResponseEntity<CheckinDTO> updateCheckin(@PathVariable Integer id, @RequestBody CheckinDTO checkinDTO) {
+        try {
+            Checkin checkinDetails = convertToEntity(checkinDTO);
+            Checkin updatedCheckin = checkinService.updateCheckin(id, checkinDetails);
+            return ResponseEntity.ok(convertToDTO(updatedCheckin));
+        } catch (RuntimeException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    // Eliminar checkin
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteCheckin(@PathVariable Integer id) {
+        checkinService.deleteCheckin(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    // Obtener checkins por empleado
+    @GetMapping("/employee/{employeeId}")
+    public List<CheckinDTO> getCheckinsByEmployeeId(@PathVariable Integer employeeId) {
+        List<CheckinDTO> dtos = checkinService.getCheckinsByEmployeeId(employeeId)
+                .stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+
+        System.out.println("Checkins enviados para empleado " + employeeId + ":");
+        dtos.forEach(dto -> System.out.println(dto));
+
+        return dtos;
+    }
+
+
+    // ---------- MÉTODOS DE CONVERSIÓN ----------
+
+    private CheckinDTO convertToDTO(Checkin checkin) {
+        return new CheckinDTO(
+                checkin.getId(),
+                checkin.getEntryDate(),
+                checkin.getExitDate(),
+                checkin.isLate(),
+                checkin.getEmployee() != null ? checkin.getEmployee().getId() : null
+        );
+    }
+
+    private Checkin convertToEntity(CheckinDTO dto) {
+        Checkin checkin = new Checkin();
+        checkin.setId(dto.getId());
+        checkin.setEntryDate(dto.getEntryDate());
+        checkin.setExitDate(dto.getExitDate());
+        checkin.setLate(dto.isLate());
+
+        // ⚠️ Este método requiere que el servicio sepa resolver el empleado a partir del ID
+        if (dto.getEmployeeId() != null) {
+            checkin.setEmployee(checkinService.getEmployeeById(dto.getEmployeeId()));
+        }
+
+        return checkin;
+    }
+}

@@ -1,0 +1,78 @@
+package com.alejandroLopez.service;
+
+import com.alejandroLopez.DTO.AbsenceDTO;
+import com.alejandroLopez.model.Absence;
+import com.alejandroLopez.model.Employee;
+import com.alejandroLopez.repository.AbsenceRepository;
+import com.alejandroLopez.repository.EmployeeRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class AbsenceService {
+
+    private final AbsenceRepository absenceRepository;
+    private final EmployeeRepository employeeRepository;
+
+    public AbsenceService(AbsenceRepository absenceRepository, EmployeeRepository employeeRepository) {
+        this.absenceRepository = absenceRepository;
+        this.employeeRepository = employeeRepository;
+    }
+
+    public List<Absence> getAllAbsences() {
+        return absenceRepository.findAll();
+    }
+
+    public Optional<Absence> getAbsenceById(Integer id) {
+        return absenceRepository.findById(id);
+    }
+
+    public Absence createAbsence(AbsenceDTO dto) {
+        Employee employee = employeeRepository.findById(dto.getEmployeeId())
+                .orElseThrow(() -> new RuntimeException("Employee not found"));
+
+        Absence absence = new Absence();
+        absence.setStartDate(dto.getStartDate());
+        absence.setEndDate(dto.getEndDate());
+        absence.setReasonAbsence(dto.getReasonAbsence());
+        absence.setProof(dto.isProof()); // ajustado a boolean
+        absence.setProofPDF(dto.getProofPDF());
+        absence.setEmployee(employee);
+
+        return absenceRepository.save(absence);
+    }
+
+    public Absence updateAbsence(Integer id, AbsenceDTO dto) {
+        Absence absence = absenceRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Absence not found"));
+
+        absence.setStartDate(dto.getStartDate());
+        absence.setEndDate(dto.getEndDate());
+        absence.setReasonAbsence(dto.getReasonAbsence());
+        absence.setProof(dto.isProof()); // ajustado a boolean
+        absence.setProofPDF(dto.getProofPDF());
+
+        if (dto.getEmployeeId() != null) {
+            Employee employee = employeeRepository.findById(dto.getEmployeeId())
+                    .orElseThrow(() -> new RuntimeException("Employee not found"));
+            absence.setEmployee(employee);
+        }
+
+        return absenceRepository.save(absence);
+    }
+
+    public void deleteAbsence(Integer id) {
+        absenceRepository.deleteById(id);
+    }
+
+    public List<Absence> getAbsencesByEmployeeId(Integer employeeId) {
+        return absenceRepository.findByEmployeeId(employeeId);
+    }
+
+    // Método para obtener ausencias con detalles del empleado por empresa
+    public List<Object[]> getAbsencesByCompanyId(Integer companyId) {
+        return absenceRepository.findAbsencesWithEmployeeDetailsByCompanyId(companyId);
+    }
+}

@@ -1,0 +1,63 @@
+package com.alejandroLopez.Controller;
+
+
+import com.alejandroLopez.model.Equipment;
+import com.alejandroLopez.model.Inspection;
+import com.alejandroLopez.model.Worker;
+import com.alejandroLopez.repository.EquipmentRepository;
+import com.alejandroLopez.repository.WorkerRepository;
+import com.alejandroLopez.service.InspectionService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/inspections")
+public class InspectionController {
+
+    @Autowired
+    private InspectionService inspectionService;
+
+    @Autowired
+    private WorkerRepository workerRepository;
+
+    @Autowired
+    private EquipmentRepository equipmentRepository;
+
+    @GetMapping
+    public List<Inspection> getAllInspections() {
+        return inspectionService.getAllInspections();
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Inspection> getInspectionById(@PathVariable Integer id) {
+        Optional<Inspection> inspection = inspectionService.getInspectionById(id);
+        return inspection.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @PostMapping
+    public ResponseEntity<Inspection> createOrUpdateInspection(@RequestBody Inspection inspection) {
+        Inspection savedInspection = inspectionService.saveOrUpdateInspection(inspection);
+        return new ResponseEntity<>(savedInspection, HttpStatus.CREATED);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteInspection(@PathVariable Integer id) {
+        inspectionService.deleteInspection(id);
+        return ResponseEntity.noContent().build();
+    }
+    @PostMapping
+    public ResponseEntity<String> createInspection(@RequestBody com.alejandroLopez.DTO.InspectionDTO inspectionDTO) {
+        try {
+            inspectionService.saveInspection(inspectionDTO);
+            return new ResponseEntity<>("Inspección creada con éxito", HttpStatus.CREATED);
+        } catch (RuntimeException e) {
+            return new ResponseEntity<>("Error: " + e.getMessage(), HttpStatus.BAD_REQUEST);
+        }
+    }
+}

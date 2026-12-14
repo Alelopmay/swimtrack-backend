@@ -1,0 +1,81 @@
+package com.alejandroLopez.model;
+
+import jakarta.persistence.*;
+import lombok.Data;
+import java.time.LocalDate;
+
+@Entity
+@Data
+public class Vacation {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    private LocalDate entryDate;
+    private LocalDate exitDate;
+    private Integer npDays;
+
+    @ManyToOne
+    @JoinColumn(name = "id_employee", nullable = true, foreignKey = @ForeignKey(name = "fk_vacation_employee"))
+    private Employee employee;
+
+    public Vacation(Integer id, LocalDate entryDate, LocalDate exitDate, Integer npDays, Employee employee) {
+        this.id = id;
+        this.entryDate = entryDate;
+        this.exitDate = exitDate;
+        this.npDays = npDays;
+        this.employee = employee;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    public LocalDate getEntryDate() {
+        return entryDate;
+    }
+
+    public void setEntryDate(LocalDate entryDate) {
+        this.entryDate = entryDate;
+    }
+
+    public LocalDate getExitDate() {
+        return exitDate;
+    }
+
+    public void setExitDate(LocalDate exitDate) {
+        this.exitDate = exitDate;
+    }
+
+    public Integer getNpDays() {
+        return npDays;
+    }
+
+    public void setNpDays(Integer npDays) {
+        this.npDays = npDays;
+    }
+
+    public Employee getEmployee() {
+        return employee;
+    }
+
+    public void setEmployee(Employee employee) {
+        this.employee = employee;
+    }
+
+    @Override
+    public String toString() {
+        return "Vacation{" +
+                "id=" + id +
+                ", entryDate=" + entryDate +
+                ", exitDate=" + exitDate +
+                ", npDays=" + npDays +
+                ", employee=" + employee +
+                '}';
+    }
+}

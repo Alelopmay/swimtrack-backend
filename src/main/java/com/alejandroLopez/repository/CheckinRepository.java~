@@ -1,0 +1,13 @@
+package com.alejandroLopez.repository;
+
+import com.alejandroLopez.model.Checkin;
+import com.alejandroLopez.model.Employee;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface CheckinRepository extends JpaRepository<Checkin, Integer> {
+    List<Checkin> findByEmployeeId(Integer employeeId);
+    Checkin findByEmployeeAndExitDateIsNull(Employee employee);
+
+}

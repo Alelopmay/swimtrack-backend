@@ -1,0 +1,5 @@
+.idea/
+target/
+*.iml
+*.iml.tmp
+src/main/resources/application.properties

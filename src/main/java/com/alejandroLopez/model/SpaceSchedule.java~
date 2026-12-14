@@ -1,0 +1,88 @@
+package com.alejandroLopez.model;
+
+import jakarta.persistence.*;
+import lombok.Data;
+
+import java.util.Date;
+
+@Entity
+@Data
+public class SpaceSchedule {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @Column(nullable = false)
+    private Date entryDate;
+
+    @Column(nullable = false)
+    private Date exitDate;
+
+    @Column(nullable = false)
+    private Integer duration; // Duración en horas
+
+    @Column(nullable = false, length = 50)
+    private String dayWeekday; // Día de la semana (Ej: "Lunes", "Martes")
+
+    public SpaceSchedule(Integer id, Date entryDate, Date exitDate, Integer duration, String dayWeekday) {
+        this.id = id;
+        this.entryDate = entryDate;
+        this.exitDate = exitDate;
+        this.duration = duration;
+        this.dayWeekday = dayWeekday;
+    }
+
+    public SpaceSchedule() {}
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    public Date getEntryDate() {
+        return entryDate;
+    }
+
+    public void setEntryDate(Date entryDate) {
+        this.entryDate = entryDate;
+    }
+
+    public Date getExitDate() {
+        return exitDate;
+    }
+
+    public void setExitDate(Date exitDate) {
+        this.exitDate = exitDate;
+    }
+
+    public Integer getDuration() {
+        return duration;
+    }
+
+    public void setDuration(Integer duration) {
+        this.duration = duration;
+    }
+
+    public String getDayWeekday() {
+        return dayWeekday;
+    }
+
+    public void setDayWeekday(String dayWeekday) {
+        this.dayWeekday = dayWeekday;
+    }
+
+    @Override
+    public String toString() {
+        return "SpaceSchedule{" +
+                "id=" + id +
+                ", entryDate=" + entryDate +
+                ", exitDate=" + exitDate +
+                ", duration=" + duration +
+                ", dayWeekday='" + dayWeekday + '\'' +
+                '}';
+    }
+}

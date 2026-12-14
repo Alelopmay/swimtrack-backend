@@ -1,0 +1,68 @@
+package com.alejandroLopez.service;
+
+import com.alejandroLopez.model.Employee;
+import com.alejandroLopez.model.Vacation;
+import com.alejandroLopez.repository.EmployeeRepository;
+import com.alejandroLopez.repository.VacationRepository;
+
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+@Service
+public class VacationService {
+
+    private final VacationRepository vacationRepository;
+    private final EmployeeRepository employeeRepository;
+
+    public VacationService(VacationRepository vacationRepository, EmployeeRepository employeeRepository) {
+        this.vacationRepository = vacationRepository;
+        this.employeeRepository = employeeRepository;
+    }
+
+    public List<VacationDTO> getAllVacations() {
+        return vacationRepository.findAll().stream()
+                .map(VacationMapper::toDTO)
+                .collect(Collectors.toList());
+    }
+
+    public Optional<VacationDTO> getVacationById(Integer id) {
+        return vacationRepository.findById(id)
+                .map(VacationMapper::toDTO);
+    }
+
+    public List<VacationDTO> getVacationsByEmployeeId(Integer employeeId) {
+        return vacationRepository.findByEmployeeId(employeeId).stream()
+                .map(VacationMapper::toDTO)
+                .collect(Collectors.toList());
+    }
+
+    public VacationDTO createVacation(VacationDTO dto) {
+        Employee employee = employeeRepository.findById(dto.getEmployeeId())
+                .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
+
+        Vacation vacation = VacationMapper.toEntity(dto, employee);
+        return VacationMapper.toDTO(vacationRepository.save(vacation));
+    }
+
+    public VacationDTO updateVacation(Integer id, VacationDTO dto) {
+        Vacation vacation = vacationRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Vacación no encontrada"));
+
+        Employee employee = employeeRepository.findById(dto.getEmployeeId())
+                .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
+
+        vacation.setEntryDate(dto.getEntryDate());
+        vacation.setExitDate(dto.getExitDate());
+        vacation.setNpDays(dto.getNpDays());
+        vacation.setEmployee(employee);
+
+        return VacationMapper.toDTO(vacationRepository.save(vacation));
+    }
+
+    public void deleteVacation(Integer id) {
+        vacationRepository.deleteById(id);
+    }
+}

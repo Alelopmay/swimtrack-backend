@@ -1,0 +1,77 @@
+package com.alejandroLopez.model;
+
+import jakarta.persistence.*;
+import lombok.Data;
+
+import java.time.LocalTime;
+
+@Entity
+@Data
+public class IntensiveSchedule {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @Column(nullable = false)
+    private LocalTime entryDate; // Cambiado a LocalTime para almacenar solo hora y minutos
+
+    @Column(nullable = false)
+    private LocalTime exitDate; // Cambiado a LocalTime para almacenar solo hora y minutos
+
+    @Column(nullable = false)
+    private Integer duration; // Duración en horas
+
+    @Column(nullable = false, length = 50)
+    private String dayWeekday; // Día de la semana (Ej: "Lunes", "Martes")
+
+    public IntensiveSchedule(Integer id, LocalTime entryDate, LocalTime exitDate, Integer duration, String dayWeekday) {
+        this.id = id;
+        this.entryDate = entryDate;
+        this.exitDate = exitDate;
+        this.duration = duration;
+        this.dayWeekday = dayWeekday;
+    }
+
+    public IntensiveSchedule() {}
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    public LocalTime getEntryDate() {
+        return entryDate;
+    }
+
+    public void setEntryDate(LocalTime entryDate) {
+        this.entryDate = entryDate;
+    }
+
+    public LocalTime getExitDate() {
+        return exitDate;
+    }
+
+    public void setExitDate(LocalTime exitDate) {
+        this.exitDate = exitDate;
+    }
+
+    public Integer getDuration() {
+        return duration;
+    }
+
+    public void setDuration(Integer duration) {
+        this.duration = duration;
+    }
+
+    public String getDayWeekday() {
+        return dayWeekday;
+    }
+
+    public void setDayWeekday(String dayWeekday) {
+        this.dayWeekday = dayWeekday;
+    }
+}

@@ -1,0 +1,80 @@
+package com.alejandroLopez.DTO;
+
+public class EmployeeDTO {
+    private Integer id;
+    private String name;
+    private String lastName;
+    private String userName;
+    private String category;
+    private Integer companyId;
+    private String companyName;
+
+    public EmployeeDTO() {
+    }
+
+    public EmployeeDTO(Integer id, String name, String lastName, String userName, String category, Integer companyId, String companyName) {
+        this.id = id;
+        this.name = name;
+        this.lastName = lastName;
+        this.userName = userName;
+        this.category = category;
+        this.companyId = companyId;
+        this.companyName = companyName;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
+    public String getUserName() {
+        return userName;
+    }
+
+    public void setUserName(String userName) {
+        this.userName = userName;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public Integer getCompanyId() {
+        return companyId;
+    }
+
+    public void setCompanyId(Integer companyId) {
+        this.companyId = companyId;
+    }
+
+    public String getCompanyName() {
+        return companyName;
+    }
+
+    public void setCompanyName(String companyName) {
+        this.companyName = companyName;
+    }
+}

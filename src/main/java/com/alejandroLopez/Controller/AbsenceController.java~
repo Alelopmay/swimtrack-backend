@@ -1,0 +1,71 @@
+package com.alejandroLopez.Controller;
+
+import com.alejandroLopez.DTO.AbsenceDTO;
+import com.alejandroLopez.model.*;
+import com.alejandroLopez.repository.AbsenceRepository;
+import com.alejandroLopez.repository.EmployeeRepository;
+import com.alejandroLopez.service.AbsenceService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/absences")
+public class AbsenceController {
+
+    private final AbsenceService absenceService;
+
+    public AbsenceController(AbsenceService absenceService) {
+        this.absenceService = absenceService;
+    }
+
+    @GetMapping
+    public List<Absence> getAllAbsences() {
+        return absenceService.getAllAbsences();
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Absence> getAbsenceById(@PathVariable Integer id) {
+        return absenceService.getAbsenceById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping
+    public ResponseEntity<Absence> createAbsence(@RequestBody AbsenceDTO dto) {
+        try {
+            return ResponseEntity.ok(absenceService.createAbsence(dto));
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Absence> updateAbsence(@PathVariable Integer id, @RequestBody AbsenceDTO dto) {
+        try {
+            return ResponseEntity.ok(absenceService.updateAbsence(id, dto));
+        } catch (RuntimeException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteAbsence(@PathVariable Integer id) {
+        absenceService.deleteAbsence(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/employee/{employeeId}")
+    public List<Absence> getAbsencesByEmployee(@PathVariable Integer employeeId) {
+        return absenceService.getAbsencesByEmployeeId(employeeId);
+    }
+    @GetMapping("/absences/admin/{adminId}")
+    public List<Object[]> getAbsencesByAdmin(@PathVariable Integer adminId) {
+        return absenceService.getAbsencesByAdminId(adminId);
+    }
+
+
+
+}

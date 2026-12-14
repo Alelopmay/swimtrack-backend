@@ -1,0 +1,105 @@
+package com.alejandroLopez.controller;
+
+import com.alejandroLopez.dto.HolidaysDTO;
+import com.alejandroLopez.model.Company;
+import com.alejandroLopez.model.Holidays;
+import com.alejandroLopez.service.CompanyService;
+import com.alejandroLopez.service.HolidaysService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+@RestController
+@RequestMapping("/holidays")
+public class HolidaysController {
+
+    private final HolidaysService holidaysService;
+    private final CompanyService companyService;
+
+    public HolidaysController(HolidaysService holidaysService, CompanyService companyService) {
+        this.holidaysService = holidaysService;
+        this.companyService = companyService;
+    }
+
+    @GetMapping
+    public List<HolidaysDTO> getAllHolidays() {
+        return holidaysService.getAllHolidays()
+                .stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<HolidaysDTO> getHolidayById(@PathVariable Integer id) {
+        Optional<Holidays> holiday = holidaysService.getHolidaysById(id);
+        return holiday.map(h -> ResponseEntity.ok(convertToDto(h)))
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @PostMapping("/{companyId}")
+    public ResponseEntity<HolidaysDTO> createHoliday(@PathVariable Integer companyId,
+                                                     @RequestBody HolidaysDTO holidayDTO) {
+        try {
+            Holidays holiday = convertToEntity(holidayDTO);
+            Holidays created = holidaysService.createHoliday(holiday, companyId);
+            return ResponseEntity.ok(convertToDto(created));
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<HolidaysDTO> updateHoliday(@PathVariable Integer id,
+                                                     @RequestBody HolidaysDTO holidayDTO) {
+        try {
+            Holidays holidayDetails = convertToEntity(holidayDTO);
+            Holidays updated = holidaysService.updateHoliday(id, holidayDetails);
+            return ResponseEntity.ok(convertToDto(updated));
+        } catch (RuntimeException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteHoliday(@PathVariable Integer id) {
+        holidaysService.deleteHoliday(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/company/{companyId}")
+    public List<HolidaysDTO> getHolidaysByCompanyId(@PathVariable Integer companyId) {
+        return holidaysService.getHolidaysByCompanyId(companyId)
+                .stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
+    }
+
+    // Convertir Entity → DTO
+    private HolidaysDTO convertToDto(Holidays holiday) {
+        HolidaysDTO dto = new HolidaysDTO();
+        dto.setId(holiday.getId());
+        dto.setDate(holiday.getDate());
+        dto.setName(holiday.getName());
+        dto.setCompanyId(holiday.getCompany().getId());
+        dto.setCompanyName(holiday.getCompany().getName());
+        return dto;
+    }
+
+    // Convertir DTO → Entity (asigna solo ID de la empresa)
+    private Holidays convertToEntity(HolidaysDTO dto) {
+        Holidays holiday = new Holidays();
+        holiday.setId(dto.getId());
+        holiday.setDate(dto.getDate());
+        holiday.setName(dto.getName());
+
+        Company company = new Company();
+        company.setId(dto.getCompanyId());
+        holiday.setCompany(company);
+
+        return holiday;
+    }
+}
+

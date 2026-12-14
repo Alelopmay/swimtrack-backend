@@ -1,0 +1,106 @@
+package com.alejandroLopez.Controller;
+
+import com.alejandroLopez.DTO.EmployeeScheduleDTO;
+import com.alejandroLopez.DTO.ScheduleDTO;
+import com.alejandroLopez.model.Employee;
+import com.alejandroLopez.model.EmployeeSchedule;
+import com.alejandroLopez.repository.EmployeeRepository;
+import com.alejandroLopez.repository.EmployeeScheduleRepository;
+import com.alejandroLopez.service.EmployeeScheduleService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+@RestController
+@RequestMapping("/employee-schedule")
+public class EmployeeScheduleController {
+
+    private final EmployeeScheduleRepository employeeScheduleRepository;
+    private final EmployeeRepository employeeRepository;
+    private final EmployeeScheduleService employeeScheduleService;
+
+    public EmployeeScheduleController(EmployeeScheduleRepository employeeScheduleRepository, EmployeeRepository employeeRepository, EmployeeScheduleService employeeScheduleService) {
+        this.employeeScheduleRepository = employeeScheduleRepository;
+        this.employeeRepository = employeeRepository;
+        this.employeeScheduleService = employeeScheduleService;
+    }
+
+    @PostMapping("/{employeeId}")
+    public ResponseEntity<EmployeeScheduleDTO> assignSchedule(
+            @PathVariable Integer employeeId,
+            @RequestBody EmployeeScheduleDTO requestBody) {   // Cambiar a @RequestBody
+
+        // Mostrar los datos que llegan
+        System.out.println("📥 Datos recibidos:");
+        System.out.println("Empleado ID: " + employeeId);
+        System.out.println("Horario ID: " + requestBody.getIdSchedule());
+        System.out.println("Tipo de Horario: " + requestBody.getScheduleType());
+
+        Optional<Employee> employee = employeeRepository.findById(employeeId);
+        if (employee.isPresent()) {
+            // Crear el objeto EmployeeSchedule y asignar los valores
+            EmployeeSchedule employeeSchedule = new EmployeeSchedule();
+            employeeSchedule.setEmployee(employee.get());
+            employeeSchedule.setIdSchedule(requestBody.getIdSchedule());
+            employeeSchedule.setScheduleType(requestBody.getScheduleType());
+            employeeSchedule.setActivated(true);
+            employeeSchedule.setActivationDate(java.time.LocalDateTime.now());
+
+            // Mostrar los datos que se van a guardar
+            System.out.println("💾 Guardando objeto EmployeeSchedule:");
+            System.out.println(employeeSchedule);
+
+            EmployeeSchedule savedEmployeeSchedule = employeeScheduleRepository.save(employeeSchedule);
+
+            // Convertir el EmployeeSchedule guardado a DTO
+            EmployeeScheduleDTO employeeScheduleDTO = new EmployeeScheduleDTO(
+                    savedEmployeeSchedule.getId(),
+                    savedEmployeeSchedule.getEmployee().getId(),
+                    savedEmployeeSchedule.getIdSchedule(),
+                    savedEmployeeSchedule.getScheduleType(),
+                    savedEmployeeSchedule.getActivated(),
+                    savedEmployeeSchedule.getActivationDate(),
+                    savedEmployeeSchedule.getDeactivationDate()
+            );
+
+            return ResponseEntity.ok(employeeScheduleDTO);
+        } else {
+            System.out.println("❌ Empleado no encontrado con ID: " + employeeId);
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+
+
+    // Método para obtener los horarios de un empleado, usando DTO
+    @GetMapping("/{employeeId}")
+    public List<EmployeeScheduleDTO> getSchedulesByEmployee(@PathVariable Integer employeeId) {
+        // Obtener todos los horarios de un empleado
+        List<EmployeeSchedule> employeeSchedules = employeeScheduleRepository.findByEmployeeId(employeeId);
+
+        // Convertir la lista de EmployeeSchedule a EmployeeScheduleDTO
+        return employeeSchedules.stream()
+                .map(employeeSchedule -> new EmployeeScheduleDTO(
+                        employeeSchedule.getId(),
+                        employeeSchedule.getEmployee().getId(),
+                        employeeSchedule.getIdSchedule(),
+                        employeeSchedule.getScheduleType(),  // Ya es un String
+                        employeeSchedule.getActivated(),
+                        employeeSchedule.getActivationDate(),
+                        employeeSchedule.getDeactivationDate()
+                ))
+                .collect(Collectors.toList());
+    }
+    @GetMapping("/schedule/{employeeId}")
+    public ResponseEntity<List<ScheduleDTO>> obtenerHorariosIntensivos(@PathVariable Integer employeeId) {
+        List<ScheduleDTO> resultados = employeeScheduleService.obtenerHorariosIntensivosPorEmpleado(employeeId);
+        if (resultados.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(resultados);
+    }
+
+}
